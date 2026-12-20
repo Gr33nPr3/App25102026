@@ -10,6 +10,10 @@ public class Opportunity {
         setIdNum(idNum);
     }
 
+    public Opportunity(){
+
+    }
+
     public String getTitle() { return title; }
     public void setTitle(String title) {
         if (title == null || title.trim().isEmpty()) this.title = "Untitled";

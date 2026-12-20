@@ -11,6 +11,8 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.appof25102026.adapter.OpportunityAdapter;
 import com.example.appof25102026.databinding.ActivityOppListBinding;
 import com.example.appof25102026.model.Opportunity;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 
 import java.util.ArrayList;
 
@@ -30,6 +32,8 @@ public class OppListActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        FirebaseDatabase database = FirebaseDatabase.getInstance();
+        DatabaseReference opportunitiesRef = database.getReference("opportunities");
 
         ArrayList<Opportunity> opportunities = new ArrayList<>();
         opportunities.add(new Opportunity("First", "3.10", 3));
