@@ -34,6 +34,7 @@ public class SignIn extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+
         setContentView(R.layout.activity_sign_in);
         inputUsernameSignIn = findViewById(R.id.inputUsernameSignIn);
         inputPasswordSignIn = findViewById(R.id.inputPasswordSignIn);
@@ -67,6 +68,9 @@ public class SignIn extends AppCompatActivity {
                     saveCredentials(user, pass);
                 }
                 Toast.makeText(this, "Signed in successfully", Toast.LENGTH_SHORT).show();
+
+                startActivity(new Intent(SignIn.this, OppListActivity.class));
+                finish();
             } else {
                 Toast.makeText(this, "Wrong username or password", Toast.LENGTH_SHORT).show();
             }
