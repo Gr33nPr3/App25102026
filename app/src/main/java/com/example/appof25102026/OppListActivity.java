@@ -1,0 +1,44 @@
+package com.example.appof25102026;
+
+import android.os.Bundle;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.example.appof25102026.adapter.OpportunityAdapter;
+import com.example.appof25102026.databinding.ActivityOppListBinding;
+import com.example.appof25102026.model.Opportunity;
+
+import java.util.ArrayList;
+
+public class OppListActivity extends AppCompatActivity {
+    private ActivityOppListBinding binding;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+
+        binding = ActivityOppListBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
+        ArrayList<Opportunity> opportunities = new ArrayList<>();
+        opportunities.add(new Opportunity("First", "3.10", 3));
+        opportunities.add(new Opportunity("Second", "3.10", 2));
+        opportunities.add(new Opportunity("Third", "3.10", 1));
+        opportunities.add(new Opportunity("Fourth", "3.10", 4));
+        opportunities.add(new Opportunity("Fifth", "3.10", 5));
+
+        OpportunityAdapter adapter = new OpportunityAdapter(this, opportunities);
+        binding.lvItems.setAdapter(adapter);
+    }
+}
