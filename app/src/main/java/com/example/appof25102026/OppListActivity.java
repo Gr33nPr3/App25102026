@@ -16,6 +16,7 @@ import androidx.annotation.NonNull;
 import com.example.appof25102026.adapter.OpportunityAdapter;
 import com.example.appof25102026.databinding.ActivityOppListBinding;
 import com.example.appof25102026.model.Opportunity;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -50,7 +51,11 @@ public class OppListActivity extends AppCompatActivity {
         binding.lvItems.setAdapter(adapter);
 
         FirebaseDatabase database = FirebaseDatabase.getInstance();
-        opportunitiesRef = database.getReference("opportunities");
+        String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+
+        opportunitiesRef = database.getReference("users")
+                .child(uid)
+                .child("opportunities");
 
         opportunitiesRef.addValueEventListener(new ValueEventListener() {
             @Override
