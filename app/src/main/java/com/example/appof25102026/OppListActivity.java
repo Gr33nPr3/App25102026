@@ -36,11 +36,11 @@ public class OppListActivity extends AppCompatActivity {
         DatabaseReference opportunitiesRef = database.getReference("opportunities");
 
         ArrayList<Opportunity> opportunities = new ArrayList<>();
-        opportunities.add(new Opportunity("First", "3.10", 3));
-        opportunities.add(new Opportunity("Second", "3.10", 2));
-        opportunities.add(new Opportunity("Third", "3.10", 1));
-        opportunities.add(new Opportunity("Fourth", "3.10", 4));
-        opportunities.add(new Opportunity("Fifth", "3.10", 5));
+        opportunitiesRef.child("opp1").setValue(new Opportunity("First", "3.10", 3));
+        opportunitiesRef.child("opp2").setValue(new Opportunity("Second", "3.10", 2));
+        opportunitiesRef.child("opp3").setValue(new Opportunity("Third", "3.10", 1));
+        opportunitiesRef.child("opp4").setValue(new Opportunity("Fourth", "3.10", 4));
+        opportunitiesRef.child("opp5").setValue(new Opportunity("Fifth", "3.10", 5));
 
         OpportunityAdapter adapter = new OpportunityAdapter(this, opportunities);
         binding.lvItems.setAdapter(adapter);
