@@ -4,6 +4,7 @@ public class Opportunity {
     private String title;
     private String date;
     private int idNum;
+    private String key;
     public Opportunity(String title, String date, int idNum) {
         setTitle(title);
         setDate(date);
@@ -31,6 +32,10 @@ public class Opportunity {
         if (pages > 0) this.idNum = pages;
         else this.idNum = 1;
     }
+
+    public String getKey() { return key; }
+    public void setKey(String key) { this.key = key; }
+
     @Override
     public String toString() {
         return title + " at " + date + " ( id:" + idNum + ")";

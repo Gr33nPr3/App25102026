@@ -1,6 +1,9 @@
 package com.example.appof25102026;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -26,6 +29,8 @@ public class OppListActivity extends AppCompatActivity {
     private ArrayList<Opportunity> opportunities;
     private OpportunityAdapter adapter;
 
+    private DatabaseReference opportunitiesRef;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -45,7 +50,7 @@ public class OppListActivity extends AppCompatActivity {
         binding.lvItems.setAdapter(adapter);
 
         FirebaseDatabase database = FirebaseDatabase.getInstance();
-        DatabaseReference opportunitiesRef = database.getReference("opportunities");
+        opportunitiesRef = database.getReference("opportunities");
 
         opportunitiesRef.addValueEventListener(new ValueEventListener() {
             @Override
@@ -53,6 +58,7 @@ public class OppListActivity extends AppCompatActivity {
                 opportunities.clear();
                 for (DataSnapshot child : snapshot.getChildren()) {
                     Opportunity opportunity = child.getValue(Opportunity.class);
+                    opportunity.setKey(child.getKey());
                     opportunities.add(opportunity);
                 }
                 adapter.notifyDataSetChanged();
@@ -61,6 +67,23 @@ public class OppListActivity extends AppCompatActivity {
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
                 Toast.makeText(OppListActivity.this, error.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        binding.btnAdd.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(OppListActivity.this, AddOppActivity.class);
+                startActivity(intent);
+            }
+        });
+
+        binding.lvItems.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            @Override
+            public boolean onItemLongClick(AdapterView<?> parent, View view, int position, long id) {
+                Opportunity opportunity = opportunities.get(position);
+                opportunitiesRef.child(opportunity.getKey()).removeValue();
+                return true;
             }
         });
     }
