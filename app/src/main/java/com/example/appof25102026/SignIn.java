@@ -9,13 +9,18 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.auth.AuthResult;
+import com.google.firebase.auth.FirebaseAuth;
 
 public class SignIn extends AppCompatActivity {
     private MaterialCheckBox cbRememberMe;
@@ -28,12 +33,20 @@ public class SignIn extends AppCompatActivity {
     private EditText inputUsernameSignIn, inputPasswordSignIn;
     private TextView noAccSignIn;
     private Button btnSignIn;
-
+    private FirebaseAuth auth;                                              // NEW
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+
+        // NEW: a signed-in user skips this screen
+        auth = FirebaseAuth.getInstance();
+        if (auth.getCurrentUser() != null) {
+            startActivity(new Intent(SignIn.this, OppListActivity.class));
+            finish();
+            return;
+        }
 
         setContentView(R.layout.activity_sign_in);
         inputUsernameSignIn = findViewById(R.id.inputUsernameSignIn);
@@ -45,35 +58,36 @@ public class SignIn extends AppCompatActivity {
 
         loadCredentials();
 
-
-        String savedUser = getIntent().getStringExtra("username");
-        String savedPass = getIntent().getStringExtra("password");
-        if (savedUser == null) {
-            savedUser = prefs.getString(KEY_USERNAME, null);
-            savedPass = prefs.getString(KEY_PASSWORD, null);
-        }
-        final String expectedUser = savedUser;
-        final String expectedPass = savedPass;
+        // REMOVED: savedUser / savedPass / expectedUser / expectedPass.
+        // Firebase now checks the details, so nothing is compared locally.
 
         btnSignIn.setOnClickListener(v -> {
-            String user = inputUsernameSignIn.getText().toString().trim();
+            String email = inputUsernameSignIn.getText().toString().trim();   // it's an email now
             String pass = inputPasswordSignIn.getText().toString().trim();
 
-            if (user.isEmpty() || pass.isEmpty()) {
+            if (email.isEmpty() || pass.isEmpty()) {
                 Toast.makeText(this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
-            } else if (expectedUser == null) {
-                Toast.makeText(this, "Please register first", Toast.LENGTH_SHORT).show();
-            } else if (user.equals(expectedUser) && pass.equals(expectedPass)) {
-                if (cbRememberMe.isChecked()) {
-                    saveCredentials(user, pass);
-                }
-                Toast.makeText(this, "Signed in successfully", Toast.LENGTH_SHORT).show();
-
-                startActivity(new Intent(SignIn.this, OppListActivity.class));
-                finish();
-            } else {
-                Toast.makeText(this, "Wrong username or password", Toast.LENGTH_SHORT).show();
+                return;
             }
+
+            // NEW: Firebase checks the email and password
+            auth.signInWithEmailAndPassword(email, pass)
+                    .addOnCompleteListener(new OnCompleteListener<AuthResult>() {
+                        @Override
+                        public void onComplete(@NonNull Task<AuthResult> task) {
+                            if (task.isSuccessful()) {
+                                if (cbRememberMe.isChecked()) {
+                                    saveCredentials(email, pass);
+                                }
+                                startActivity(new Intent(SignIn.this, OppListActivity.class));
+                                finish();
+                            } else {
+                                Toast.makeText(SignIn.this,
+                                        task.getException().getMessage(),
+                                        Toast.LENGTH_LONG).show();
+                            }
+                        }
+                    });
         });
 
         noAccSignIn.setOnClickListener(v -> {
